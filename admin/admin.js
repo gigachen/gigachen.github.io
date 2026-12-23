@@ -5,8 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const cardIdPattern = /^[a-z0-9][a-z0-9_-]{0,31}$/;
   const reservedCardIds = ['constructor', 'prototype', '__proto__'];
-  const portfolioId = 'gigachen-portfolio';
-  const destinationOptions = $('quick-destinations').querySelectorAll('button');
+  const quickDestinations = document.querySelectorAll('.quick-destinations[data-card-id]');
   const state = { links: [], revision: '', filter: 'all', query: '', mode: '', key: '', loading: false, saving: false, editing: null, deleting: null, removing: false, history: null };
   const publicUrl = (id) => `${state.mode === 'local' ? location.origin : 'https://tap-tap.live'}/r/${id}/`;
   const icons = {
@@ -81,14 +80,20 @@
     $('new-redirect').disabled = mode === 'readonly' || !state.revision;
   }
   function renderQuickDestinations() {
-    const link = state.links.find(({ id }) => id === portfolioId);
-    $('quick-destinations').hidden = !state.revision || !link;
     $('signout').disabled = state.saving;
-    const destination = safeUrl(link?.destination)?.href;
-    for (const button of destinationOptions) {
-      const selected = button.value === destination;
-      button.setAttribute('aria-pressed', selected);
-      button.setAttribute('aria-disabled', selected || state.loading || state.saving || state.removing);
+    for (const section of quickDestinations) {
+      const link = state.links.find(({ id }) => id === section.dataset.cardId);
+      section.hidden = !state.revision || !link;
+      if (section.hidden) {
+        section.querySelector('.form-error').hidden = true;
+        continue;
+      }
+      const destination = safeUrl(link.destination)?.href;
+      for (const button of section.querySelectorAll('button')) {
+        const selected = button.value === destination;
+        button.setAttribute('aria-pressed', selected);
+        button.setAttribute('aria-disabled', selected || state.loading || state.saving || state.removing);
+      }
     }
   }
   function render() {
@@ -170,7 +175,7 @@
       if (!Array.isArray(data.links) || typeof data.revision !== 'string') throw new Error('The admin service returned invalid redirect data.');
       state.links = data.links.sort((a, b) => a.id.localeCompare(b.id));
       state.revision = data.revision;
-      $('quick-destinations-error').hidden = true;
+      for (const section of quickDestinations) section.querySelector('.form-error').hidden = true;
       setMode(data.mode);
       render();
       $('updated-at').textContent = `Updated ${new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date())}`;
@@ -337,7 +342,6 @@
     state.links = [];
     state.revision = '';
     renderQuickDestinations();
-    $('quick-destinations-error').hidden = true;
     $('redirect-rows').replaceChildren();
     $('new-redirect').disabled = true;
     $('signout').hidden = true;
@@ -374,16 +378,17 @@
     } finally { $('login-submit').disabled = false; }
   });
   $('signout').addEventListener('click', lockPanel);
-  for (const button of destinationOptions) button.addEventListener('click', async () => {
-    if ($('quick-destinations').hidden || button.getAttribute('aria-disabled') === 'true') return;
-    const link = state.links.find(({ id }) => id === portfolioId);
-    const errorMessage = $('quick-destinations-error');
+  for (const section of quickDestinations) section.addEventListener('click', async (event) => {
+    const button = event.target.closest('button');
+    if (!button || section.hidden || button.getAttribute('aria-disabled') === 'true') return;
+    const link = state.links.find(({ id }) => id === section.dataset.cardId);
+    const errorMessage = section.querySelector('.form-error');
     errorMessage.hidden = true;
     state.saving = true;
     renderQuickDestinations();
     try {
       await saveRedirect(link.id, button.value, link.status, false);
-      toast(`Portfolio destination set to ${button.textContent}.`);
+      toast(`/r/${link.id} destination set to ${button.textContent}.`);
     } catch (error) {
       if (error.status === 401) lockPanel();
       else {
@@ -474,7 +479,9 @@
     else state.links.push(saved);
     state.links.sort((a, b) => a.id.localeCompare(b.id));
     state.revision = result.revision;
-    if (id === portfolioId) $('quick-destinations-error').hidden = true;
+    for (const section of quickDestinations) {
+      if (section.dataset.cardId === id) section.querySelector('.form-error').hidden = true;
+    }
     render();
     $('updated-at').textContent = 'Updated just now';
   }

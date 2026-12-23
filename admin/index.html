@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#173ad4">
   <title>Redirects · TapTap Admin</title>
   <link rel="stylesheet" href="./admin.css?v=redirect-history-1">
-  <script src="./admin.js?v=redirect-history-1" defer></script>
+  <script src="./admin.js?v=quick-destinations-2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to redirects</a>
@@ -33,10 +33,10 @@
         <article class="stat"><div class="stat-top"><span>Inactive redirects</span><span class="stat-icon gray" aria-hidden="true">Ⅱ</span></div><strong id="inactive-count">—</strong><p>Paused until you reactivate them</p></article>
       </section>
 
-      <section id="quick-destinations" class="quick-destinations" aria-labelledby="quick-destinations-title" hidden>
+      <section id="quick-destinations" class="quick-destinations" data-card-id="gigachen-portfolio" aria-labelledby="quick-destinations-title portfolio-path" hidden>
         <div>
           <h2 id="quick-destinations-title">Quick destination</h2>
-          <p>/gigachen-portfolio</p>
+          <p id="portfolio-path">/r/gigachen-portfolio</p>
         </div>
         <div class="destination-options" role="group" aria-label="Portfolio redirect destinations">
           <button type="button" class="button secondary" value="https://www.gigachen.me/" aria-pressed="false">Portfolio</button>
@@ -44,6 +44,18 @@
           <button type="button" class="button secondary" value="https://www.linkedin.com/in/francisgunadi/" aria-pressed="false">LinkedIn</button>
         </div>
         <p id="quick-destinations-error" class="form-error" role="alert" hidden></p>
+      </section>
+
+      <section class="quick-destinations" data-card-id="mrlorio" aria-labelledby="mrlorio-title mrlorio-path" hidden>
+        <div>
+          <h2 id="mrlorio-title">Quick destination</h2>
+          <p id="mrlorio-path">/r/mrlorio</p>
+        </div>
+        <div class="destination-options" role="group" aria-label="mrlorio redirect destinations">
+          <button type="button" class="button secondary" value="https://www.instagram.com/rio1911?bqrl=MTg5bTdycGNid2dzZA==" aria-pressed="false">Instagram</button>
+          <button type="button" class="button secondary" value="https://www.linkedin.com/in/lorio-purnomo-66110934?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android" aria-pressed="false">LinkedIn</button>
+        </div>
+        <p class="form-error" role="alert" hidden></p>
       </section>
 
       <section class="redirect-panel" aria-labelledby="list-title">
